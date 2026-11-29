@@ -48,8 +48,8 @@ def make_emissive(block: str) -> str:
     # switch texture and add light emission
     block = block.replace('"#cross"', '"#cross_emissive"')
     block = block.replace(
-        '"shade": false',
-        '"shade": false,\n\t\t\t"light_emission": 15'
+        '"shade_direction_override": "up"',
+        '"shade_direction_override": "up",\n\t\t\t"light_emission": 15'
     )
     return block
 
