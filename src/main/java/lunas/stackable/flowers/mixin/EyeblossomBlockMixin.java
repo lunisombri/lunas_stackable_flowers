@@ -16,20 +16,19 @@ public class EyeblossomBlockMixin {
             method = "tryChangingState",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/server/level/ServerLevel;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+                    target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
             )
     )
     private boolean lunas$redirectSetBlock(
             ServerLevel level,
             BlockPos pos,
             BlockState newState,
-            int flags,
             @Local(argsOnly = true) BlockState oldState
     ) {
         if (oldState.getBlock() instanceof StackableFlower) {
-            newState = StackableFlower.cloneBlockState(oldState ,newState);
+            newState = StackableFlower.cloneBlockState(oldState, newState);
         }
 
-        return level.setBlock(pos, newState, flags);
+        return level.setBlockAndUpdate(pos, newState);
     }
 }

@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,31 +42,31 @@ public class FlowerBlockMixin implements StackableFlower, BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return !isBonemealException(blockState) && (canStackMore(blockState) || isSheared(blockState) || !isBonemealed(blockState));
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
+        return !isBonemealException(state) && (canStackMore(state) || isSheared(state) || !isBonemealed(state));
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockState newState = blockState;
-        if (isSheared(blockState)) {
-            serverLevel.setBlock(blockPos, this.toggleIsSheared(blockState), 2);
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+        BlockState newState = state;
+        if (isSheared(state)) {
+            level.setBlock(pos, this.toggleIsSheared(state), 2);
             return;
         }
 
-        if (!isBonemealed(blockState)) {
-            newState = this.toggleIsBonemealed(blockState);
+        if (!isBonemealed(state)) {
+            newState = this.toggleIsBonemealed(state);
         }
 
-        if (canStackMore(blockState)) {
+        if (canStackMore(state)) {
             newState = this.increaseStack(newState);
         }
 
-        serverLevel.setBlock(blockPos, newState, 2);
+        level.setBlock(pos, newState, 2);
     }
 }
