@@ -23,10 +23,10 @@ public class EyeblossomBlockMixin {
             ServerLevel level,
             BlockPos pos,
             BlockState newState,
-            @Local(argsOnly = true) BlockState oldState
+            @Local(argsOnly = true, name = "state") BlockState state
     ) {
-        if (oldState.getBlock() instanceof StackableFlower) {
-            newState = StackableFlower.cloneBlockState(oldState, newState);
+        if (state.getBlock() instanceof StackableFlower) {
+            newState = StackableFlower.cloneBlockState(state, newState);
         }
 
         return level.setBlockAndUpdate(pos, newState);
