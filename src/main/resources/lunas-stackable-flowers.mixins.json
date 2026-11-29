@@ -9,9 +9,7 @@
     "BlockStateBaseMixin",
     "EyeblossomBlockMixin",
     "FlowerBlockMixin",
-    "HoeItemMixin",
-    "ShearsItemMixin",
-    "ShovelItemMixin"
+    "ShearsItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -7,11 +7,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,17 +24,17 @@ public class FlowerBlockMixin implements StackableFlower, BonemealableBlock {
 
     @Inject(method = "getShape", at = @At("HEAD"), cancellable = true)
     private void lunas$getShape(
-            BlockState blockState,
+            BlockState state,
             BlockGetter level,
             BlockPos pos,
             CollisionContext context,
             CallbackInfoReturnable<VoxelShape> cir
     ) {
-        if (!(blockState.getBlock() instanceof StackableFlower stackableFlower)) {
+        if (!(state.getBlock() instanceof StackableFlower stackableFlower)) {
             return;
         }
 
-        if (!stackableFlower.hasStacks(blockState)) {
+        if (!stackableFlower.hasStacks(state)) {
             return;
         }
 
@@ -41,31 +43,31 @@ public class FlowerBlockMixin implements StackableFlower, BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return !isBonemealException(blockState) && (canStackMore(blockState) || isSheared(blockState) || !isBonemealed(blockState));
+    public boolean isValidBonemealTarget(@NonNull LevelReader level, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull BonemealSource source) {
+        return !isBonemealException(state) && (canStackMore(state) || isSheared(state) || !isBonemealed(state));
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(@NonNull Level level, @NonNull RandomSource random, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull BonemealSource source) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockState newState = blockState;
-        if (isSheared(blockState)) {
-            serverLevel.setBlock(blockPos, this.toggleIsSheared(blockState), 2);
+    public void performBonemeal(@NonNull ServerLevel level, @NonNull RandomSource random, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull BonemealSource source) {
+        BlockState newState = state;
+        if (isSheared(state)) {
+            level.setBlock(pos, this.toggleIsSheared(state), 2);
             return;
         }
 
-        if (!isBonemealed(blockState)) {
-            newState = this.toggleIsBonemealed(blockState);
+        if (!isBonemealed(state)) {
+            newState = this.toggleIsBonemealed(state);
         }
 
-        if (canStackMore(blockState)) {
+        if (canStackMore(state)) {
             newState = this.increaseStack(newState);
         }
 
-        serverLevel.setBlock(blockPos, newState, 2);
+        level.setBlock(pos, newState, 2);
     }
 }
