@@ -36,20 +36,14 @@ public final class ToolInteractions {
         ItemStack stack = player.getItemInHand(hand);
         boolean hoe = stack.is(ItemTags.HOES);
         boolean shovel = stack.is(ItemTags.SHOVELS);
-//        boolean shears = stack.is(ItemTags.SHEARS);
-        boolean shears = false;
-        if (!hoe && !shovel && !shears) return InteractionResult.PASS;
+        if (!hoe && !shovel) return InteractionResult.PASS;
 
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         BlockState next;
         SoundEvent sound;
 
-        if (shears) {
-            if (flower.isSheared(state)) return InteractionResult.PASS;
-            next = flower.toggleIsSheared(state);
-            sound = SoundEvents.GROWING_PLANT_CROP;
-        } else if (shovel) {
+        if (shovel) {
             if (!flower.hasStacks(state)) return InteractionResult.PASS;
             next = flower.decreaseStack(state, level, pos);
             sound = SoundEvents.SHOVEL_FLATTEN.value();
@@ -63,9 +57,6 @@ public final class ToolInteractions {
         level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, next));
 
-        if (shears && player instanceof ServerPlayer serverPlayer) {
-            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-        }
         stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
 
         return InteractionResult.SUCCESS;
